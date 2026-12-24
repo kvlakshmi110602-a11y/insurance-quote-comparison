@@ -1,0 +1,17 @@
+const test=require("node:test"),assert=require("node:assert");
+const {SAMPLE_QUOTES,annualCostCents,costPerThousandCents,totalTermCostCents,analyzeQuote,listQuotes,compareQuotes}=require("../lib/quotes");
+const q=id=>SAMPLE_QUOTES.find(x=>x.id===id);
+test("annual cost includes premium and fee",()=>assert.equal(annualCostCents(q("Q-101")),4250*12+6000));
+test("cost per $1,000 normalizes coverage",()=>assert.equal(costPerThousandCents(q("Q-102")),93));
+test("total term cost multiplies annual cost",()=>assert.equal(totalTermCostCents(q("Q-104")),annualCostCents(q("Q-104"))*10));
+test("whole life has no fixed term total",()=>assert.equal(totalTermCostCents(q("Q-105")),null));
+test("value score breakdown sums to score",()=>{const a=analyzeQuote(q("Q-106"));const b=a.scoreBreakdown;assert.equal(a.valueScore,b.costScore+b.coverageScore+b.ratingScore+b.featureScore);});
+test("below-target coverage warns",()=>assert.ok(analyzeQuote(q("Q-104")).warnings.some(w=>w.includes("below the target"))));
+test("expiring quote warns within 7 days",()=>assert.ok(analyzeQuote(q("Q-107"),{asOf:"2026-12-24"}).warnings.some(w=>w.includes("expires in 1"))));
+test("budget filter keeps only affordable quotes",()=>{const r=listQuotes({budgetCents:3000});assert.ok(r.quotes.every(x=>x.monthlyPremiumCents<=3000));assert.equal(r.count,2);});
+test("minimum coverage and type filters combine",()=>{const r=listQuotes({minCoverageCents:50000000,type:"term"});assert.ok(r.quotes.every(x=>x.coverageCents>=50000000&&x.type==="term"));});
+test("value sort is descending by score",()=>{const r=listQuotes({});for(let i=1;i<r.quotes.length;i++)assert.ok(r.quotes[i-1].valueScore>=r.quotes[i].valueScore);});
+test("cheapest highlight is the lowest premium",()=>assert.equal(listQuotes({}).highlights.cheapestId,"Q-104"));
+test("compare returns deltas and a recommendation",()=>{const r=compareQuotes(["Q-101","Q-102"]);assert.equal(r.quotes.length,2);assert.ok(r.quotes.some(x=>x.annualDeltaVsCheapestCents===0));assert.ok(["Q-101","Q-102"].includes(r.recommendation));});
+test("compare rejects fewer than two ids",()=>assert.ok(compareQuotes(["Q-101"]).errors));
+test("compare rejects unknown ids",()=>assert.ok(compareQuotes(["Q-101","NOPE"]).errors));
