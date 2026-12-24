@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insurance Quote Comparison Tool — sample data</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;max-width:62rem;line-height:1.5}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:.45rem;text-align:left}label{margin-right:1rem}button{padding:.4rem .9rem}:focus-visible{outline:3px solid #b3001b;outline-offset:2px}</style></head>
+<body><h1>Insurance Quote Comparison Tool</h1>
+<p>Sample/fake quotes only — not real offers or financial advice. By Venkata Lakshmi Kothapalli, Full Stack Developer (United States). Contact: vlakshmik1106@gmail.com</p>
+<form id="filters"><label>Max monthly budget ($) <input id="budget" type="number" min="0" step="1"></label>
+<label>Sort <select id="sort"><option value="value">Best value</option><option value="cheapest">Cheapest premium</option><option value="costPerThousand">Cost per $1,000</option><option value="coverage">Most coverage</option></select></label>
+<button type="submit">Compare quotes</button></form>
+<p id="summary" aria-live="polite"></p>
+<table><caption>Sample quotes normalized by cost per $1,000 of coverage</caption>
+<thead><tr><th scope="col">Quote</th><th scope="col">Coverage</th><th scope="col">Monthly</th><th scope="col">Per $1,000/yr</th><th scope="col">Value score</th><th scope="col">Warnings</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<script>
+const money=c=>"$"+(c/100).toLocaleString(undefined,{minimumFractionDigits:2});
+async function load(e){if(e)e.preventDefault();
+ const b=document.getElementById("budget").value,s=document.getElementById("sort").value;
+ const qs=new URLSearchParams({sort:s});if(b)qs.set("budgetCents",Math.round(Number(b)*100));
+ const data=await(await fetch("/api/quotes?"+qs)).json();
+ document.getElementById("summary").textContent=data.count+" quote(s). Best value: "+data.highlights.bestValueId+", cheapest: "+data.highlights.cheapestId+", most coverage: "+data.highlights.mostCoverageId+".";
+ document.getElementById("rows").innerHTML=data.quotes.map(q=>"<tr><td>"+q.id+" — "+q.carrier+" "+q.product+"</td><td>"+money(q.coverageCents)+"</td><td>"+money(q.monthlyPremiumCents)+"</td><td>"+money(q.costPerThousandCents)+"</td><td>"+q.valueScore+"/100</td><td>"+(q.warnings.join(" ")||"None")+"</td></tr>").join("");}
+document.getElementById("filters").addEventListener("submit",load);load();
+</script></body></html>
