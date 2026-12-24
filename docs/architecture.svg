@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="170" viewBox="0 0 980 170" role="img" aria-label="Flowchart: sample quotes are normalized by cost per thousand dollars of coverage, scored for value, filtered and sorted, then compared side by side through the REST API">
+<rect width="980" height="170" fill="#fff8f0"/>
+<g font-family="sans-serif" font-size="15" fill="#111">
+<g><rect x="10" y="45" width="170" height="80" rx="10" fill="#fff" stroke="#b3001b" stroke-width="2"/><text x="95" y="80" text-anchor="middle">Sample quotes</text><text x="95" y="102" text-anchor="middle">premium · coverage</text></g>
+<g><rect x="215" y="45" width="170" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="2"/><text x="300" y="80" text-anchor="middle">Normalize</text><text x="300" y="102" text-anchor="middle">cost per $1,000/yr</text></g>
+<g><rect x="420" y="45" width="170" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="2"/><text x="505" y="80" text-anchor="middle">Value score</text><text x="505" y="102" text-anchor="middle">cost·cover·features</text></g>
+<g><rect x="625" y="45" width="170" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="2"/><text x="710" y="80" text-anchor="middle">Filter + sort</text><text x="710" y="102" text-anchor="middle">budget · coverage</text></g>
+<g><rect x="830" y="45" width="140" height="80" rx="10" fill="#111"/><text x="900" y="80" text-anchor="middle" fill="#fff">Compare</text><text x="900" y="102" text-anchor="middle" fill="#fff">REST API + UI</text></g>
+<g stroke="#b3001b" stroke-width="2"><path d="M180 85h30"/><path d="M385 85h30"/><path d="M590 85h30"/><path d="M795 85h30"/></g>
+</g></svg>
